@@ -29,14 +29,14 @@ Aplikasi ini menggabungkan:
 
 ```mermaid
 flowchart LR
-    Browser["Browser (http://localhost:3000)"] -->|Login, Daftar Kamera, Edit, PTZ| Express["Server Node.js / Express (:3000)"]
-    Browser -->|Streaming Video WebRTC / MSE| Go2RTC["go2rtc Media Server (:1984 / :8555)"]
-    Express -->|Simpan Data User & Kamera| DB[("MySQL / MariaDB (:3306)")]
-    Express -->|Buat go2rtc.yaml Otomatis & Restart| Go2RTC
-    Express -->|Scan ONVIF & Perintah PTZ| Cam["Kamera IP / NVR"]
-    Go2RTC -->|Tarik Video RTSP (:554)| Cam
-    Go2RTC -->|Jika Codec H.265 -> Ubah ke H.264| FFmpeg["ffmpeg.exe"]
-    FFmpeg -->|Tarik RTSP| Cam
+    Browser["Browser (http://localhost:3000)"] -->|"Login, Daftar Kamera, Edit, PTZ"| Express["Server Node.js / Express (Port 3000)"]
+    Browser -->|"Streaming Video WebRTC / MSE"| Go2RTC["go2rtc Media Server (Port 1984 / 8555)"]
+    Express -->|"Simpan Data User & Kamera"| DB[("MySQL / MariaDB (Port 3306)")]
+    Express -->|"Buat go2rtc.yaml Otomatis & Restart"| Go2RTC
+    Express -->|"Scan ONVIF & Perintah PTZ"| Cam["Kamera IP / NVR"]
+    Go2RTC -->|"Tarik Video RTSP Port 554"| Cam
+    Go2RTC -->|"Transcode H.265 ke H.264"| FFmpeg["ffmpeg.exe"]
+    FFmpeg -->|"Tarik RTSP"| Cam
 ```
 
 Secara singkat, alur kerja sistem berjalan sebagai berikut:

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="WebMonitorCCTV - Live CCTV Monitoring with ONVIF Auto-Discovery, PTZ Control, and Role-Based Access">
+  <meta name="theme-color" content="#0f1115">
+  <title>WebMonitorCCTV — Live Surveillance Console</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Login Page -->
+    <div id="page-login" class="page active">
+      <div class="login-container">
+        <div class="login-card" id="login-card">
+          <div class="login-logo">
+            <div class="logo-icon">
+              <span class="material-icons-round">videocam</span>
+            </div>
+            <h1>WebMonitorCCTV</h1>
+            <p class="login-subtitle">Video Management Console</p>
+          </div>
+          <form id="login-form" autocomplete="on">
+            <div class="form-group">
+              <span class="material-icons-round input-icon">person</span>
+              <input type="text" id="login-username" placeholder="Username" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+              <span class="material-icons-round input-icon">lock</span>
+              <input type="password" id="login-password" placeholder="Password" autocomplete="current-password" required>
+            </div>
+            <div id="login-error" class="error-msg hidden"></div>
+            <button type="submit" id="login-btn" class="btn-primary">
+              <span class="btn-text">Sign In</span>
+              <span class="btn-loader hidden">
+                <span class="spinner"></span>
+              </span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="page-dashboard" class="page">
+      <!-- Top Navigation Bar -->
+      <nav class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button class="nav-toggle" id="nav-toggle">
+            <span class="material-icons-round">menu</span>
+          </button>
+          <div class="topbar-brand">
+            <span class="material-icons-round brand-icon">videocam</span>
+            <span class="brand-text">WebMonitorCCTV</span>
+          </div>
+        </div>
+        <div class="topbar-center">
+          <div class="status-bar" id="status-bar">
+            <div class="status-item">
+              <span class="status-dot online"></span>
+              <span id="cameras-online-count">0</span> Online
+            </div>
+            <div class="status-item">
+              <span class="status-dot offline"></span>
+              <span id="cameras-offline-count">0</span> Offline
+            </div>
+            <div class="status-item go2rtc-status" id="go2rtc-status">
+              <span class="status-dot unknown"></span>
+              <span>Streaming</span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn" id="btn-scan" title="Scan Network">
+            <span class="material-icons-round">radar</span>
+          </button>
+          <button class="topbar-btn" id="btn-layout" title="Toggle Layout">
+            <span class="material-icons-round">grid_view</span>
+          </button>
+          <div class="user-menu" id="user-menu">
+            <button class="user-btn" id="user-btn">
+              <span class="user-avatar" id="user-avatar">A</span>
+              <span class="user-name" id="user-name">Admin</span>
+              <span class="material-icons-round">expand_more</span>
+            </button>
+            <div class="dropdown-menu" id="user-dropdown">
+              <div class="dropdown-header">
+                <span class="material-icons-round">badge</span>
+                <span id="dropdown-role">Administrator</span>
+              </div>
+              <hr class="dropdown-divider">
+              <button class="dropdown-item" id="btn-settings">
+                <span class="material-icons-round">settings</span>
+                Settings
+              </button>
+              <button class="dropdown-item" id="btn-users" style="display:none">
+                <span class="material-icons-round">group</span>
+                User Management
+              </button>
+              <button class="dropdown-item" id="btn-add-camera" style="display:none">
+                <span class="material-icons-round">add_circle</span>
+                Add Camera
+              </button>
+              <hr class="dropdown-divider">
+              <button class="dropdown-item logout" id="btn-logout">
+                <span class="material-icons-round">logout</span>
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Camera Grid -->
+      <main class="main-content" id="main-content">
+        <div class="camera-grid" id="camera-grid">
+          <!-- Camera cards injected by JS -->
+        </div>
+        
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state" style="display:none">
+          <span class="material-icons-round empty-icon">videocam_off</span>
+          <h2>No Cameras Found</h2>
+          <p>Scanning network for ONVIF cameras...</p>
+          <div class="scan-animation">
+            <div class="scan-ring"></div>
+            <div class="scan-ring ring-2"></div>
+            <div class="scan-ring ring-3"></div>
+          </div>
+          <button class="btn-secondary" id="btn-manual-scan">
+            <span class="material-icons-round">radar</span>
+            Scan Now
+          </button>
+        </div>
+      </main>
+
+      <!-- PTZ Control Overlay -->
+      <div class="ptz-overlay" id="ptz-overlay" style="display:none">
+        <div class="ptz-panel" id="ptz-panel">
+          <div class="ptz-header">
+            <span class="material-icons-round">control_camera</span>
+            <span class="ptz-cam-name" id="ptz-cam-name">Camera PTZ</span>
+            <button class="ptz-close" id="ptz-close">
+              <span class="material-icons-round">close</span>
+            </button>
+          </div>
+          <div class="ptz-joystick-area">
+            <div class="ptz-joystick" id="ptz-joystick">
+              <div class="joystick-bg">
+                <div class="joystick-ring"></div>
+                <div class="joystick-knob" id="joystick-knob">
+                  <span class="material-icons-round">control_camera</span>
+                </div>
+              </div>
+              <!-- Direction arrows -->
+              <button class="ptz-dir ptz-up" data-dir="up"><span class="material-icons-round">keyboard_arrow_up</span></button>
+              <button class="ptz-dir ptz-down" data-dir="down"><span class="material-icons-round">keyboard_arrow_down</span></button>
+              <button class="ptz-dir ptz-left" data-dir="left"><span class="material-icons-round">keyboard_arrow_left</span></button>
+              <button class="ptz-dir ptz-right" data-dir="right"><span class="material-icons-round">keyboard_arrow_right</span></button>
+            </div>
+          </div>
+          <div class="ptz-zoom">
+            <button class="ptz-zoom-btn" id="ptz-zoom-out">
+              <span class="material-icons-round">remove</span>
+            </button>
+            <div class="ptz-zoom-track">
+              <input type="range" id="ptz-zoom-slider" min="-1" max="1" step="0.1" value="0">
+            </div>
+            <button class="ptz-zoom-btn" id="ptz-zoom-in">
+              <span class="material-icons-round">add</span>
+            </button>
+          </div>
+          <div class="ptz-presets" id="ptz-presets">
+            <button class="ptz-preset-btn" id="ptz-home">
+              <span class="material-icons-round">home</span>
+              Home
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fullscreen Video Overlay -->
+      <div class="fullscreen-overlay" id="fullscreen-overlay" style="display:none">
+        <div class="fullscreen-header">
+          <span class="fullscreen-name" id="fullscreen-name">Camera</span>
+          <button class="fullscreen-close" id="fullscreen-close">
+            <span class="material-icons-round">close</span>
+          </button>
+        </div>
+        <div class="fullscreen-video" id="fullscreen-video"></div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="modal-settings" style="display:none">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h2><span class="material-icons-round">settings</span> Settings</h2>
+          <button class="modal-close" data-close="modal-settings">
+            <span class="material-icons-round">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-section" id="settings-cameras-section" style="display:none">
+            <h3>Camera &amp; NVR Credentials</h3>
+            <p class="settings-hint">Atur username, password, dan RTSP URL untuk tiap kamera atau seluruh channel NVR yang terdeteksi.</p>
+            <div class="user-list" id="settings-camera-list">
+              <!-- Camera/NVR rows injected by JS -->
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3>Change Password</h3>
+            <form id="form-change-password">
+              <div class="form-group-modal">
+                <label>Current Password</label>
+                <input type="password" id="settings-current-pass" required>
+              </div>
+              <div class="form-group-modal">
+                <label>New Password</label>
+                <input type="password" id="settings-new-pass" required>
+              </div>
+              <div class="form-group-modal">
+                <label>Confirm New Password</label>
+                <input type="password" id="settings-confirm-pass" required>
+              </div>
+              <button type="submit" class="btn-primary btn-sm">Change Password</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Management Modal -->
+    <div class="modal-overlay" id="modal-users" style="display:none">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h2><span class="material-icons-round">group</span> User Management</h2>
+          <button class="modal-close" data-close="modal-users">
+            <span class="material-icons-round">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="user-add-form">
+            <h3>Add New User</h3>
+            <form id="form-add-user" class="inline-form">
+              <input type="text" id="new-user-name" placeholder="Username" required>
+              <input type="password" id="new-user-pass" placeholder="Password" required>
+              <select id="new-user-role">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button type="submit" class="btn-primary btn-sm">
+                <span class="material-icons-round">person_add</span> Add
+              </button>
+            </form>
+          </div>
+          <div class="user-list" id="user-list">
+            <!-- User rows injected by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Camera Modal -->
+    <div class="modal-overlay" id="modal-add-camera" style="display:none">
+      <div class="modal">
+        <div class="modal-header">
+          <h2><span class="material-icons-round">add_circle</span> Add Camera</h2>
+          <button class="modal-close" data-close="modal-add-camera">
+            <span class="material-icons-round">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="form-add-camera">
+            <div class="form-group-modal">
+              <label>Camera Name</label>
+              <input type="text" id="add-cam-name" placeholder="e.g. Front Door" required>
+            </div>
+            <div class="form-group-modal">
+              <label>IP Address</label>
+              <input type="text" id="add-cam-ip" placeholder="e.g. 192.168.1.100" required>
+            </div>
+            <div class="form-group-modal">
+              <label>ONVIF Port</label>
+              <input type="number" id="add-cam-port" placeholder="80" value="80">
+            </div>
+            <div class="form-group-modal">
+              <label>Username</label>
+              <input type="text" id="add-cam-user" placeholder="admin">
+            </div>
+            <div class="form-group-modal">
+              <label>Password</label>
+              <input type="password" id="add-cam-pass" placeholder="password">
+            </div>
+            <div class="form-group-modal">
+              <label>RTSP URL (optional, auto-detected via ONVIF)</label>
+              <input type="text" id="add-cam-rtsp" placeholder="rtsp://admin:pass@192.168.1.100:554/stream1">
+            </div>
+            <button type="submit" class="btn-primary">Add Camera</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Camera / Credentials Modal -->
+    <div class="modal-overlay" id="modal-edit-camera" style="display:none">
+      <div class="modal">
+        <div class="modal-header">
+          <h2><span class="material-icons-round">edit</span> Edit Camera / Credentials</h2>
+          <button class="modal-close" data-close="modal-edit-camera">
+            <span class="material-icons-round">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="form-edit-camera">
+            <input type="hidden" id="edit-cam-id">
+            <div class="form-group-modal">
+              <label>Camera Name</label>
+              <input type="text" id="edit-cam-name" required>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group-modal">
+                <label>IP Address</label>
+                <input type="text" id="edit-cam-ip" readonly>
+              </div>
+              <div class="form-group-modal">
+                <label>ONVIF Port</label>
+                <input type="number" id="edit-cam-port" value="80">
+              </div>
+            </div>
+            <div class="form-group-modal">
+              <label>Username</label>
+              <input type="text" id="edit-cam-user" placeholder="admin" autocomplete="off">
+            </div>
+            <div class="form-group-modal">
+              <label>Password</label>
+              <div class="input-with-toggle">
+                <input type="password" id="edit-cam-pass" placeholder="Camera / NVR password" autocomplete="new-password">
+                <button type="button" class="input-toggle-btn" id="edit-cam-pass-toggle" title="Show/Hide Password">
+                  <span class="material-icons-round">visibility</span>
+                </button>
+              </div>
+            </div>
+            <div class="form-group-modal">
+              <label>RTSP URL</label>
+              <input type="text" id="edit-cam-rtsp" placeholder="rtsp://admin:pass@ip:554/Streaming/Channels/101">
+              <small class="field-hint">Kredensial pada RTSP URL akan diperbarui otomatis jika Username/Password diubah.</small>
+            </div>
+            <div class="form-group-modal checkbox-row" id="edit-cam-apply-ip-group" style="display:none">
+              <label class="checkbox-label">
+                <input type="checkbox" id="edit-cam-apply-ip">
+                <span id="edit-cam-apply-ip-label">Terapkan username &amp; password ke semua channel di IP ini</span>
+              </label>
+            </div>
+            <button type="submit" class="btn-primary">Save &amp; Reconnect</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/ptz-control.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+</html>

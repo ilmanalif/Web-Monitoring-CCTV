@@ -1,0 +1,20 @@
+node_modules/
+.env
+go2rtc.exe
+ffmpeg.exe
+go2rtc_data/
+go2rtc.yaml
+go2rtc_test.yaml
+frame.jpg
+*.log
+
+# Local debug, test, and one-off maintenance scripts
+check-*.js
+clean-db.js
+download-ffmpeg.js
+fix-*.js
+reset-db.js
+test-*.js
+trigger-scan.js
+update-nvr.js
+view-db.js
